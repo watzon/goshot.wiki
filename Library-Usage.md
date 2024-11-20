@@ -62,8 +62,14 @@ func main() {
         fmt.Println("Hello, World!")
     }`
 
-    // Render to file
-    if err := canvas.RenderToFile(code, "code.png"); err != nil {
+    // Render to an image
+    img, err := canvas.RenderToImage(code)
+    if err != nil {
+        log.Fatal(err)
+    }
+
+    // Save the image to a file
+    if err := render.SaveAsPNG(img, "output.png"); err != nil {
         log.Fatal(err)
     }
 }
