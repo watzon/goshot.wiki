@@ -14,6 +14,7 @@ Goshot provides several types of backgrounds to make your code screenshots visua
    - Square Gradient
    - Star Gradient
 3. [Image](#image-background)
+4. [Shadows](#shadows) (can be applied to any background type)
 
 ## Solid Color Background
 
@@ -35,6 +36,7 @@ bg := background.NewColorBackground().
 - `SetColor(color.Color)` - Set the background color
 - `SetPadding(float64)` - Set padding around the content
 - `SetCornerRadius(float64)` - Set the corner radius
+- `SetShadow(Shadow)` - Set a shadow configuration
 
 ## Gradient Backgrounds
 
@@ -74,6 +76,7 @@ bg := background.NewGradientBackground(
 - `SetPadding(float64)` - Set padding around the content
 - `SetCornerRadius(float64)` - Set the corner radius
 - `SetIntensity(float64)` - Set the intensity (for spiral and star gradients)
+- `SetShadow(Shadow)` - Set a shadow configuration
 
 ## Image Background
 
@@ -100,15 +103,85 @@ bg := background.NewImageBackground(img).
     SetCornerRadius(10)
 ```
 
-### Configuration Options
-- `SetScaleMode(ScaleMode)` - Set how the image should be scaled
-  - `ImageScaleFit` - Maintain aspect ratio, fit within bounds
-  - `ImageScaleFill` - Maintain aspect ratio, fill bounds
-  - `ImageScaleStretch` - Stretch to fill bounds
-- `SetBlurRadius(float64)` - Add gaussian blur effect
-- `SetOpacity(float64)` - Set background image opacity (0.0 - 1.0)
+## Shadows
+
+All background types support shadows that can be applied to the content. Shadows are highly configurable and can create various effects from subtle depth to dramatic elevation.
+
+```go
+import (
+    "image/color"
+    "github.com/watzon/goshot/pkg/background"
+)
+
+// Create a shadow configuration
+shadow := background.NewShadow().
+    SetOffset(0, 3).                                // 3px downward offset
+    SetBlur(20).                                    // 20px blur radius
+    SetSpread(8).                                   // 8px spread radius
+    SetColor(color.RGBA{R: 0, G: 0, B: 0, A: 200}) // Black with 78% opacity
+
+// Apply shadow to any background type
+bg := background.NewColorBackground().
+    SetColor(color.RGBA{R: 40, G: 42, B: 54, A: 255}).
+    SetPadding(40).
+    SetCornerRadius(8).
+    SetShadow(shadow)
+```
+
+### Shadow Configuration Options
+- `SetOffset(x, y float64)` - Set the X and Y offset of the shadow (positive Y moves down)
+- `SetBlur(radius float64)` - Set the blur radius (larger values create softer shadows)
+- `SetSpread(radius float64)` - Set the spread radius (expands the shadow outward)
+- `SetColor(color.Color)` - Set the shadow color and opacity
+
+### Example with Gradient Background
+```go
+bg := background.NewGradientBackground(
+    background.LinearGradient,
+    background.GradientStop{Color: color.RGBA{R: 40, G: 42, B: 54, A: 255}, Position: 0},
+    background.GradientStop{Color: color.RGBA{R: 88, G: 91, B: 112, A: 255}, Position: 1},
+).
+    SetAngle(45).
+    SetPadding(40).
+    SetCornerRadius(8).
+    SetShadow(
+        background.NewShadow().
+            SetOffset(0, 3).
+            SetBlur(20).
+            SetSpread(8).
+            SetColor(color.RGBA{R: 0, G: 0, B: 0, A: 200}),
+    )
+```
+
+### Example with Image Background
+```go
+// Load an image
+file, _ := os.Open("background.jpg")
+img, _, _ := image.Decode(file)
+defer file.Close()
+
+bg := background.NewImageBackground(img).
+    SetScaleMode(background.ImageScaleCover).
+    SetBlurRadius(2).
+    SetOpacity(0.8).
+    SetPadding(40).
+    SetCornerRadius(8).
+    SetShadow(
+        background.NewShadow().
+            SetOffset(0, 3).
+            SetBlur(20).
+            SetSpread(8).
+            SetColor(color.RGBA{R: 0, G: 0, B: 0, A: 200}),
+    )
+```
+
+### Configuration Options for Image Backgrounds
+- `SetScaleMode(ImageScaleMode)` - Set how the image scales (Fit, Fill, Cover, Stretch, Tile)
+- `SetBlurRadius(float64)` - Set the background blur amount
+- `SetOpacity(float64)` - Set the background opacity (0.0 - 1.0)
 - `SetPadding(float64)` - Set padding around the content
 - `SetCornerRadius(float64)` - Set the corner radius
+- `SetShadow(Shadow)` - Set a shadow configuration
 
 ## Best Practices
 
