@@ -228,21 +228,6 @@ func (l *FontLoader) LoadFont(name string, style *fonts.FontStyle) (*fonts.Font,
 
 ## Common Patterns
 
-### Theme-Aware Font Selection
-
-```go
-func getThemeFont(isDark bool) (*fonts.Font, error) {
-    style := &fonts.FontStyle{
-        Weight: fonts.WeightRegular,
-    }
-
-    if isDark {
-        return fonts.GetFont("Roboto", style)
-    }
-    return fonts.GetFont("Arial", style)
-}
-```
-
 ### Font Style Matching
 
 ```go

@@ -12,12 +12,12 @@
   - [✨ Syntax Highlighting](Library-Usage-Syntax)
   - [🔤 Fonts](Library-Usage-Fonts)
 
-### Configuration
+<!-- ### Configuration
 - [⚙️ Configuration](Configuration)
   - Environment Variables
   - Component Configuration
   - Configuration Profiles
-  - Best Practices
+  - Best Practices -->
 
 ### Development
 - [🤝 Contributing](Contributing)

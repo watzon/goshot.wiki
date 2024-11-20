@@ -80,6 +80,61 @@ Popular themes include:
 - `vs` - Light theme based on Visual Studio
 - `nord` - Dark theme with cool colors
 
+## Customizing Rendering
+
+The `RenderConfig` struct provides extensive customization options for syntax highlighting:
+
+```go
+config := &syntax.RenderConfig{
+    // Font and Layout Settings
+    FontSize:   14,        // Font size in points
+    LineHeight: 1.2,       // Line height multiplier
+    PaddingX:   20,        // Horizontal padding in pixels
+    PaddingY:   20,        // Vertical padding in pixels
+    FontFamily: font,      // Custom font (truetype.Font)
+    Background: bgImage,   // Optional background image
+    TabWidth:   4,         // Width of tab characters in spaces
+    MinWidth:   0,         // Minimum width in pixels (0 means no minimum)
+    MaxWidth:   0,         // Maximum width in pixels (0 means no limit)
+
+    // Line Number Settings
+    ShowLineNumbers:   true,
+    LineNumberColor:   color.Gray{128},
+    LineNumberPadding: 10,              // Padding around line numbers in pixels
+    LineNumberBg:      color.Gray{240}, // Background color for line numbers
+    StartLineNumber:   1,               // First line number to display
+    EndLineNumber:     0,               // Last line number (0 means all lines)
+
+    // Line Highlighting
+    LineHighlightColor: color.RGBA{255, 255, 0, 32}, // Color for highlighted lines
+}
+```
+
+### Line Numbers
+
+You can customize line number display:
+
+```go
+config := &syntax.RenderConfig{
+    ShowLineNumbers:   true,
+    LineNumberColor:   color.Gray{128},
+    LineNumberPadding: 10,
+    LineNumberBg:      color.Gray{240},
+    StartLineNumber:   10,  // Start numbering from line 10
+    EndLineNumber:     20,  // End at line 20
+}
+```
+
+### Line Highlighting
+
+To highlight specific lines:
+
+```go
+config := &syntax.RenderConfig{
+    LineHighlightColor: color.RGBA{255, 255, 0, 32}, // Yellow with 32 alpha
+}
+```
+
 ## Customizing Line Display
 
 ### Line Numbers
@@ -249,4 +304,3 @@ func getLanguageStyle(lang string) *render.CodeStyle {
     }
     return languageConfigs["go"] // Default to Go style
 }
-```
