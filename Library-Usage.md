@@ -52,8 +52,8 @@ func main() {
         // Configure code style
         SetCodeStyle(&render.CodeStyle{
             Language:        "go",
-            Theme:          "dracula",
-            TabWidth:       4,
+            Theme:           "dracula",
+            TabWidth:        4,
             ShowLineNumbers: true,
         })
 
@@ -78,3 +78,7 @@ func main() {
 ## Next Steps
 
 Choose a component from the Quick Links section above to learn more about specific features and capabilities. Each component page includes detailed examples and configuration options.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
