@@ -16,6 +16,43 @@ Goshot provides several types of backgrounds to make your code screenshots visua
 3. [Image](#image-background)
 4. [Shadows](#shadows) (can be applied to any background type)
 
+## Common Background Interface
+
+All background types implement the common Background interface:
+
+```go
+type Background interface {
+    // Render applies the background to the given content image
+    Render(content image.Image) image.Image
+
+    // SetCornerRadius sets the corner radius for the background
+    SetCornerRadius(radius float64) Background
+
+    // SetShadow sets the shadow configuration for the background
+    SetShadow(shadow Shadow) Background
+}
+```
+
+## Padding Configuration
+
+Goshot provides flexible padding configuration through the `Padding` type:
+
+```go
+// Equal padding on all sides
+padding := background.NewPadding(20)
+
+// Different horizontal and vertical padding
+padding := background.NewPaddingHV(20, 40) // 20px horizontal, 40px vertical
+
+// Custom padding for each side
+padding := background.Padding{
+    Top:    20,
+    Right:  30,
+    Bottom: 20,
+    Left:   30,
+}
+```
+
 ## Solid Color Background
 
 The simplest background type - a solid color with optional padding and corner radius.
@@ -28,19 +65,27 @@ import (
 
 bg := background.NewColorBackground().
     SetColor(color.RGBA{R: 30, G: 30, B: 30, A: 255}).
-    SetPadding(40).
+    SetPaddingDetailed(20, 30, 20, 30). // top, right, bottom, left
     SetCornerRadius(10)
 ```
-
-### Configuration Options
-- `SetColor(color.Color)` - Set the background color
-- `SetPadding(float64)` - Set padding around the content
-- `SetCornerRadius(float64)` - Set the corner radius
-- `SetShadow(Shadow)` - Set a shadow configuration
 
 ## Gradient Backgrounds
 
 Goshot supports various gradient types, each with its own configuration options.
+
+### Available Gradient Types
+
+```go
+const (
+    LinearGradient  GradientType = iota // Linear gradient
+    RadialGradient                      // Radial gradient
+    AngularGradient                     // Angular/conic gradient
+    DiamondGradient                     // Diamond-shaped gradient
+    SpiralGradient                      // Spiral-shaped gradient
+    SquareGradient                      // Square-shaped gradient
+    StarGradient                        // Star-shaped gradient
+)
+```
 
 ### Linear Gradient
 ```go
@@ -48,7 +93,10 @@ bg := background.NewGradientBackground(
     background.LinearGradient,
     background.GradientStop{Color: color.RGBA{R: 30, G: 30, B: 30, A: 255}, Position: 0},
     background.GradientStop{Color: color.RGBA{R: 60, G: 60, B: 60, A: 255}, Position: 1},
-).SetAngle(45).SetPadding(40)
+).
+    SetAngle(45).
+    SetPadding(40).
+    SetCornerRadius(10)
 ```
 
 ### Radial Gradient
@@ -57,26 +105,34 @@ bg := background.NewGradientBackground(
     background.RadialGradient,
     background.GradientStop{Color: color.RGBA{R: 30, G: 30, B: 30, A: 255}, Position: 0},
     background.GradientStop{Color: color.RGBA{R: 60, G: 60, B: 60, A: 255}, Position: 1},
-).SetCenter(0.5, 0.5).SetPadding(40)
+).
+    SetCenter(0.5, 0.5). // Center point (0-1 range)
+    SetPadding(40).
+    SetCornerRadius(10)
 ```
 
-### Angular Gradient
+### Special Gradients
 ```go
+// Star gradient
 bg := background.NewGradientBackground(
-    background.AngularGradient,
-    background.GradientStop{Color: color.RGBA{R: 255, G: 0, B: 0, A: 255}, Position: 0},
-    background.GradientStop{Color: color.RGBA{R: 0, G: 255, B: 0, A: 255}, Position: 0.33},
-    background.GradientStop{Color: color.RGBA{R: 0, G: 0, B: 255, A: 255}, Position: 0.66},
-).SetAngle(45).SetPadding(40)
-```
+    background.StarGradient,
+    background.GradientStop{Color: color.RGBA{R: 30, G: 30, B: 30, A: 255}, Position: 0},
+    background.GradientStop{Color: color.RGBA{R: 60, G: 60, B: 60, A: 255}, Position: 1},
+).
+    SetIntensity(5.0). // Controls number of star points
+    SetPadding(40).
+    SetCornerRadius(10)
 
-### Configuration Options for Gradients
-- `SetAngle(float64)` - Set the gradient angle (for linear and angular gradients)
-- `SetCenter(x, y float64)` - Set the center point (for radial and other centered gradients)
-- `SetPadding(float64)` - Set padding around the content
-- `SetCornerRadius(float64)` - Set the corner radius
-- `SetIntensity(float64)` - Set the intensity (for spiral and star gradients)
-- `SetShadow(Shadow)` - Set a shadow configuration
+// Spiral gradient
+bg := background.NewGradientBackground(
+    background.SpiralGradient,
+    background.GradientStop{Color: color.RGBA{R: 30, G: 30, B: 30, A: 255}, Position: 0},
+    background.GradientStop{Color: color.RGBA{R: 60, G: 60, B: 60, A: 255}, Position: 1},
+).
+    SetIntensity(3.0). // Controls spiral tightness
+    SetPadding(40).
+    SetCornerRadius(10)
+```
 
 ## Image Background
 
@@ -108,92 +164,41 @@ bg := background.NewImageBackground(img).
 All background types support shadows that can be applied to the content. Shadows are highly configurable and can create various effects from subtle depth to dramatic elevation.
 
 ```go
-import (
-    "image/color"
-    "github.com/watzon/goshot/pkg/background"
-)
-
 // Create a shadow configuration
 shadow := background.NewShadow().
-    SetOffset(0, 3).                                // 3px downward offset
-    SetBlur(20).                                    // 20px blur radius
-    SetSpread(8).                                   // 8px spread radius
-    SetColor(color.RGBA{R: 0, G: 0, B: 0, A: 200}) // Black with 78% opacity
+    SetOffset(0, 3).           // 3px downward offset
+    SetBlur(20).              // 20px blur radius
+    SetSpread(8).             // 8px spread radius
+    SetCornerRadius(10).      // Match content corner radius
+    SetColor(color.RGBA{0, 0, 0, 200}) // Black with 78% opacity
 
 // Apply shadow to any background type
 bg := background.NewColorBackground().
-    SetColor(color.RGBA{R: 40, G: 42, B: 54, A: 255}).
+    SetColor(color.RGBA{40, 42, 54, 255}).
     SetPadding(40).
-    SetCornerRadius(8).
+    SetCornerRadius(10).
     SetShadow(shadow)
 ```
 
 ### Shadow Configuration Options
-- `SetOffset(x, y float64)` - Set the X and Y offset of the shadow (positive Y moves down)
-- `SetBlur(radius float64)` - Set the blur radius (larger values create softer shadows)
-- `SetSpread(radius float64)` - Set the spread radius (expands the shadow outward)
-- `SetColor(color.Color)` - Set the shadow color and opacity
-
-### Example with Gradient Background
-```go
-bg := background.NewGradientBackground(
-    background.LinearGradient,
-    background.GradientStop{Color: color.RGBA{R: 40, G: 42, B: 54, A: 255}, Position: 0},
-    background.GradientStop{Color: color.RGBA{R: 88, G: 91, B: 112, A: 255}, Position: 1},
-).
-    SetAngle(45).
-    SetPadding(40).
-    SetCornerRadius(8).
-    SetShadow(
-        background.NewShadow().
-            SetOffset(0, 3).
-            SetBlur(20).
-            SetSpread(8).
-            SetColor(color.RGBA{R: 0, G: 0, B: 0, A: 200}),
-    )
-```
-
-### Example with Image Background
-```go
-// Load an image
-file, _ := os.Open("background.jpg")
-img, _, _ := image.Decode(file)
-defer file.Close()
-
-bg := background.NewImageBackground(img).
-    SetScaleMode(background.ImageScaleCover).
-    SetBlurRadius(2).
-    SetOpacity(0.8).
-    SetPadding(40).
-    SetCornerRadius(8).
-    SetShadow(
-        background.NewShadow().
-            SetOffset(0, 3).
-            SetBlur(20).
-            SetSpread(8).
-            SetColor(color.RGBA{R: 0, G: 0, B: 0, A: 200}),
-    )
-```
-
-### Configuration Options for Image Backgrounds
-- `SetScaleMode(ImageScaleMode)` - Set how the image scales (Fit, Fill, Cover, Stretch, Tile)
-- `SetBlurRadius(float64)` - Set the background blur amount
-- `SetOpacity(float64)` - Set the background opacity (0.0 - 1.0)
-- `SetPadding(float64)` - Set padding around the content
-- `SetCornerRadius(float64)` - Set the corner radius
-- `SetShadow(Shadow)` - Set a shadow configuration
+- `SetOffset(x, y float64)` - Set the X and Y offset of the shadow
+- `SetBlur(radius float64)` - Set the blur radius
+- `SetSpread(radius float64)` - Set the spread radius
+- `SetColor(color.Color)` - Set the shadow color
+- `SetCornerRadius(radius float64)` - Set the shadow corner radius
 
 ## Best Practices
 
 1. **Memory Efficiency**
-   - When using image backgrounds, consider resizing large images before using them
+   - When using image backgrounds, resize large images before using them
    - Use JPEG for photographic backgrounds and PNG for graphics with transparency
 
 2. **Visual Appeal**
+   - Match corner radius between background and shadow
+   - Keep padding consistent with your window chrome style
    - Use subtle gradients for a professional look
-   - Keep padding consistent across different screenshots
-   - Consider using corner radius to match your window chrome style
 
 3. **Performance**
-   - Cache background objects if you're generating multiple screenshots
-   - Use simpler backgrounds (solid colors or basic gradients) for batch processing
+   - Cache background objects for multiple screenshots
+   - Use simpler backgrounds for batch processing
+   - Consider memory usage when applying blur effects

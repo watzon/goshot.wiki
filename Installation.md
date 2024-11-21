@@ -5,26 +5,19 @@ Goshot can be installed either as a CLI tool for command-line usage or as a libr
 ## Prerequisites
 
 Before installing Goshot, ensure you have:
-- Go 1.16 or later installed
+- Go 1.21 or later installed
 - Git (for installation from source)
-- GCC or another C compiler (for image processing dependencies)
 
 ## CLI Tool Installation
 
-> [!WARNING]  
-> This is a work in progress and will be coming very soon.
+> [!NOTE]
+> The CLI tool is a work in probress, but should be more or less functional.
 
 The CLI tool allows you to create code screenshots directly from your terminal.
 
 ### Basic Installation
 ```bash
 go install github.com/watzon/goshot/cmd/goshot@latest
-```
-
-### Installation with Bundled Fonts
-If you want to include the default font set with your installation:
-```bash
-go install -tags bundle_fonts github.com/watzon/goshot/cmd/goshot@latest
 ```
 
 > **Note**: The CLI tool is currently under development. Some features might be limited or in beta.
@@ -44,12 +37,6 @@ To use Goshot as a library in your Go projects:
 go get github.com/watzon/goshot
 ```
 
-### Installation with Bundled Fonts
-When building your application, use the `bundled` tag to include default fonts:
-```bash
-go build -tags bundled
-```
-
 ### Import in Your Project
 ```go
 import "github.com/watzon/goshot"
@@ -67,11 +54,7 @@ If you want to build Goshot from source:
 
 2. Build the CLI tool:
    ```bash
-   # Without bundled fonts
    go build ./cmd/goshot
-
-   # With bundled fonts
-   go build -tags bundle_fonts ./cmd/goshot
    ```
 
 ## Troubleshooting

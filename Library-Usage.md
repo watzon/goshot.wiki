@@ -14,7 +14,6 @@ The library is organized into several main components:
 
 ## Quick Links
 
-- [Canvas Usage](Library-Usage-Canvas) - Learn how to create and configure the canvas
 - [Window Chrome](Library-Usage-Chrome) - Customize the window decorations
 - [Backgrounds](Library-Usage-Backgrounds) - Different background options and configurations
 - [Syntax Highlighting](Library-Usage-Syntax) - Code syntax highlighting and themes

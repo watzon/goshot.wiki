@@ -1,25 +1,50 @@
 # Syntax Highlighting
 
-Goshot provides powerful syntax highlighting capabilities through the `syntax` package, which is built on top of [Chroma](https://github.com/alecthomas/chroma). This guide covers how to use and customize syntax highlighting in your code screenshots.
+Goshot provides powerful syntax highlighting capabilities through both the high-level `render` package and the lower-level `syntax` package. This guide covers how to use and customize syntax highlighting in your code screenshots.
 
 ## Basic Usage
+
+There are two ways to use syntax highlighting in Goshot:
+
+### Using the Canvas (Recommended)
+
+The `render.Canvas` type provides a high-level interface that integrates syntax highlighting with window chrome and backgrounds:
 
 ```go
 import (
     "github.com/watzon/goshot/pkg/render"
-    "github.com/watzon/goshot/pkg/syntax"
 )
 
-// Using syntax highlighting through the canvas
-canvas := render.NewCanvas().
-    SetCodeStyle(&render.CodeStyle{
-        Theme:           "dracula",
-        Language:        "go",
-        TabWidth:        4,
-        ShowLineNumbers: true,
-    })
+// Create a new canvas with default settings
+canvas := render.NewCanvas()
 
-// Or using the syntax package directly
+// Customize code styling
+canvas.SetCodeStyle(&render.CodeStyle{
+    Theme:           "dracula",
+    Language:        "go",
+    TabWidth:        4,
+    ShowLineNumbers: true,
+    FontSize:        14,
+    LineHeight:      1.5,
+    PaddingX:        16,
+    PaddingY:        16,
+})
+
+// Render to image
+img, err := canvas.RenderToImage(code)
+if err != nil {
+    log.Fatal(err)
+}
+```
+
+### Using the Syntax Package Directly
+
+For more fine-grained control, you can use the `syntax` package directly:
+
+```go
+import "github.com/watzon/goshot/pkg/syntax"
+
+// Create highlighting options
 opts := &syntax.HighlightOptions{
     Style:            "dracula",
     Language:         "go",
@@ -28,7 +53,22 @@ opts := &syntax.HighlightOptions{
     HighlightedLines: []int{2, 3, 4},
 }
 
+// Highlight the code
 highlighted, err := syntax.Highlight(code, opts)
+if err != nil {
+    log.Fatal(err)
+}
+
+// Configure rendering
+config := syntax.DefaultConfig().
+    SetFontSize(14).
+    SetLineHeight(1.5).
+    SetPaddingX(20).
+    SetPaddingY(20).
+    SetShowLineNumbers(true)
+
+// Render to image
+img, err := highlighted.RenderToImage(config)
 if err != nil {
     log.Fatal(err)
 }
@@ -57,9 +97,12 @@ canonical := syntax.GetLanguageByAlias("py") // Returns "Python"
 If you don't specify a language, Goshot will attempt to detect it:
 
 ```go
-canvas.SetCodeStyle(&render.CodeStyle{
-    Language: "", // Empty string enables auto-detection
-})
+opts := &syntax.HighlightOptions{
+    Style:        "dracula",
+    Language:     "", // Empty string enables auto-detection
+    TabWidth:     4,
+    ShowLineNums: true,
+}
 ```
 
 ## Available Themes
@@ -82,85 +125,106 @@ Popular themes include:
 
 ## Customizing Rendering
 
-The `RenderConfig` struct provides extensive customization options for syntax highlighting:
+### Using Canvas
+
+The `CodeStyle` struct provides a simple way to customize rendering:
 
 ```go
-config := &syntax.RenderConfig{
+style := &render.CodeStyle{
+    // Syntax highlighting options
+    Theme:               "dracula",
+    Language:            "go",
+    TabWidth:            4,
+    ShowLineNumbers:     true,
+    LineNumberRange:     render.LineRange{Start: 1, End: 20},
+    LineHighlightRanges: []render.LineRange{{Start: 5, End: 8}},
+
+    // Rendering options
+    FontSize:          14,
+    LineHeight:        1.5,
+    PaddingX:         16,
+    PaddingY:         16,
+    MinWidth:         200,
+    MaxWidth:         1460,
+    LineNumberPadding: 16,
+}
+
+canvas.SetCodeStyle(style)
+```
+
+### Using Syntax Package
+
+The `RenderConfig` struct provides more detailed control using a fluent interface:
+
+```go
+config := syntax.DefaultConfig().
     // Font and Layout Settings
-    FontSize:   14,        // Font size in points
-    LineHeight: 1.2,       // Line height multiplier
-    PaddingX:   20,        // Horizontal padding in pixels
-    PaddingY:   20,        // Vertical padding in pixels
-    FontFamily: font,      // Custom font (truetype.Font)
-    Background: bgImage,   // Optional background image
-    TabWidth:   4,         // Width of tab characters in spaces
-    MinWidth:   0,         // Minimum width in pixels (0 means no minimum)
-    MaxWidth:   0,         // Maximum width in pixels (0 means no limit)
+    SetFontSize(14).                    // Font size in points
+    SetLineHeight(1.5).                 // Line height multiplier
+    SetPaddingX(20).                    // Horizontal padding in pixels
+    SetPaddingY(20).                    // Vertical padding in pixels
+    SetTabWidth(4).                     // Width of tab characters in spaces
+    SetMinWidth(200).                   // Minimum width in pixels
+    SetMaxWidth(1460).                  // Maximum width in pixels
 
     // Line Number Settings
-    ShowLineNumbers:   true,
-    LineNumberColor:   color.Gray{128},
-    LineNumberPadding: 10,              // Padding around line numbers in pixels
-    LineNumberBg:      color.Gray{240}, // Background color for line numbers
-    StartLineNumber:   1,               // First line number to display
-    EndLineNumber:     0,               // Last line number (0 means all lines)
+    SetShowLineNumbers(true).
+    SetLineNumberColor(color.Gray{128}).
+    SetLineNumberPadding(10).
+    SetLineNumberBg(color.Gray{240}).
+    SetStartLineNumber(1).              // First line number to display
+    SetEndLineNumber(0).                // Last line number (0 means all lines)
 
     // Line Highlighting
-    LineHighlightColor: color.RGBA{255, 255, 0, 32}, // Color for highlighted lines
+    SetLineHighlightColor(color.RGBA{255, 255, 0, 32}) // Color for highlighted lines
+
+// Optionally set a custom font
+config, err = config.WithFont(ttfData)
+if err != nil {
+    log.Fatal(err)
 }
 ```
 
-### Line Numbers
+### Line Numbers and Highlighting
 
-You can customize line number display:
-
-```go
-config := &syntax.RenderConfig{
-    ShowLineNumbers:   true,
-    LineNumberColor:   color.Gray{128},
-    LineNumberPadding: 10,
-    LineNumberBg:      color.Gray{240},
-    StartLineNumber:   10,  // Start numbering from line 10
-    EndLineNumber:     20,  // End at line 20
-}
-```
-
-### Line Highlighting
-
-To highlight specific lines:
+#### Using Canvas
 
 ```go
-config := &syntax.RenderConfig{
-    LineHighlightColor: color.RGBA{255, 255, 0, 32}, // Yellow with 32 alpha
-}
-```
-
-## Customizing Line Display
-
-### Line Numbers
-
-```go
-canvas.SetCodeStyle(&render.CodeStyle{
+style := &render.CodeStyle{
     ShowLineNumbers: true,
     LineNumberRange: render.LineRange{
         Start: 10,  // Start numbering from line 10
         End:   20,  // End at line 20
     },
-})
-```
-
-### Line Highlighting
-
-```go
-canvas.SetCodeStyle(&render.CodeStyle{
     LineHighlightRanges: []render.LineRange{
         {Start: 12, End: 15}, // Highlight lines 12-15
         {Start: 18, End: 18}, // Highlight line 18
     },
-})
+}
+
+canvas.SetCodeStyle(style)
 ```
 
-## Token Styling
+#### Using Syntax Package
+
+```go
+// During highlighting
+opts := &syntax.HighlightOptions{
+    Style:            "dracula",
+    Language:         "go",
+    ShowLineNums:     true,
+    HighlightedLines: []int{2, 3, 4}, // Lines to highlight
+}
+
+// During rendering
+config := syntax.DefaultConfig().
+    SetShowLineNumbers(true).
+    SetStartLineNumber(10).            // Start numbering from line 10
+    SetEndLineNumber(20).             // End at line 20
+    SetLineHighlightColor(color.RGBA{255, 255, 0, 32})
+```
+
+## Token Structure
 
 The syntax highlighting system breaks code into tokens, each with its own styling:
 
@@ -177,7 +241,7 @@ type Token struct {
 
 ### Custom Token Processing
 
-If you need to process tokens manually:
+For debugging purposes, you can print all tokens:
 
 ```go
 import "github.com/watzon/goshot/pkg/syntax"
@@ -188,119 +252,25 @@ func processCode(code string) error {
 }
 ```
 
-### Creating Reusable Configurations
+### Reusable Configurations
+
+You can create reusable configurations by combining `HighlightOptions` and `RenderConfig`:
 
 ```go
-type SyntaxConfig struct {
-    Theme           string
-    Language        string
-    HighlightLines  []int
-    StartLineNumber int
+type CodeConfig struct {
+    HighlightOpts *syntax.HighlightOptions
+    RenderConfig  *syntax.RenderConfig
 }
 
-func createCodeStyle(config SyntaxConfig) *render.CodeStyle {
-    return &render.CodeStyle{
-        Theme:    config.Theme,
-        Language: config.Language,
-        LineHighlightRanges: []render.LineRange{
-            {Start: config.HighlightLines[0], End: config.HighlightLines[len(config.HighlightLines)-1]},
+func NewDefaultCodeConfig() *CodeConfig {
+    return &CodeConfig{
+        HighlightOpts: &syntax.HighlightOptions{
+            Style:        "dracula",
+            TabWidth:     4,
+            ShowLineNums: true,
         },
-        LineNumberRange: render.LineRange{
-            Start: config.StartLineNumber,
-        },
-        ShowLineNumbers: true,
-        TabWidth:        4,
+        RenderConfig: syntax.DefaultConfig().
+            SetFontSize(14).
+            SetLineHeight(1.5),
     }
-}
-
-// Usage
-config := SyntaxConfig{
-    Theme:           "dracula",
-    Language:        "go",
-    HighlightLines:  []int{5, 6, 7},
-    StartLineNumber: 1,
-}
-
-canvas.SetCodeStyle(createCodeStyle(config))
-```
-
-## Best Practices
-
-1. **Language Selection**
-   - Use explicit language selection when known
-   - Fall back to auto-detection for unknown content
-   - Consider file extensions when selecting languages
-
-2. **Theme Selection**
-   - Match theme with your window chrome style
-   - Use dark themes for dark mode
-   - Consider contrast and readability
-
-3. **Performance**
-   - Cache highlighted code for repeated use
-   - Use line highlighting judiciously
-   - Consider memory usage with large code blocks
-
-4. **Error Handling**
-   ```go
-   highlighted, err := syntax.Highlight(code, opts)
-   if err != nil {
-       switch {
-       case strings.Contains(err.Error(), "language"):
-           // Handle unknown language
-           opts.Language = "" // Fall back to auto-detection
-           highlighted, err = syntax.Highlight(code, opts)
-       case strings.Contains(err.Error(), "style"):
-           // Handle unknown style
-           opts.Style = "dracula" // Fall back to default style
-           highlighted, err = syntax.Highlight(code, opts)
-       default:
-           return err
-       }
-   }
-   ```
-
-## Common Patterns
-
-### Theme Switching
-
-```go
-func switchTheme(isDark bool) string {
-    if isDark {
-        return "dracula"
-    }
-    return "github"
-}
-
-canvas.SetCodeStyle(&render.CodeStyle{
-    Theme: switchTheme(isDarkMode),
-})
-```
-
-### Language-Specific Configurations
-
-```go
-var languageConfigs = map[string]*render.CodeStyle{
-    "go": {
-        Theme:           "dracula",
-        TabWidth:        4,
-        ShowLineNumbers: true,
-    },
-    "python": {
-        Theme:           "monokai",
-        TabWidth:        4,
-        ShowLineNumbers: true,
-    },
-    "javascript": {
-        Theme:           "nord",
-        TabWidth:        2,
-        ShowLineNumbers: true,
-    },
-}
-
-func getLanguageStyle(lang string) *render.CodeStyle {
-    if style, ok := languageConfigs[lang]; ok {
-        return style
-    }
-    return languageConfigs["go"] // Default to Go style
 }

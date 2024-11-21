@@ -13,8 +13,8 @@ import (
 // Get a font by name (uses system fonts)
 font, err := fonts.GetFont("Arial", nil)
 if err != nil {
-    // Falls back to Liberation Sans if the font is not found
-    font, err = fonts.GetFallback()
+    // Falls back to Monaspace Argon (sans) or Neon (mono) if the font is not found
+    font, err = fonts.GetFallback(fonts.FallbackSans)
     if err != nil {
         log.Fatal(err)
     }
@@ -57,6 +57,37 @@ const (
     WeightExtraBold                        // Extra Bold
     WeightBlack                            // Black
     WeightHeavy                            // Heaviest
+)
+```
+
+### Variable Font Axes
+
+> [!NOTE]
+> Support for variable fonts will be coming in the future, but requires a new font library that's capable of parsing OpenType font tables.
+
+Goshot supports variable fonts with the following common axes:
+
+```go
+const (
+    AxisWeight      = "wght" // Weight axis
+    AxisWidth       = "wdth" // Width axis
+    AxisSlant       = "slnt" // Slant axis
+    AxisItalic      = "ital" // Italic axis
+    AxisOpticalSize = "opsz" // Optical size axis
+    AxisTexture     = "TXTR" // Texture healing
+    AxisLigatures   = "liga" // Ligatures
+)
+```
+
+For Monaspace fonts specifically, these ranges are supported:
+```go
+const (
+    MonaspaceWeightMin = 200
+    MonaspaceWeightMax = 800
+    MonaspaceWidthMin  = 100
+    MonaspaceWidthMax  = 125
+    MonaspaceSlantMin  = -11
+    MonaspaceSlantMax  = 1
 )
 ```
 
@@ -122,11 +153,17 @@ if err != nil {
 
 ## Bundled Fonts
 
-Goshot includes Liberation Sans as a fallback font:
+Goshot includes Monaspace fonts (Argon and Neon) as fallback fonts:
 
 ```go
-// Get the fallback font
-fallback, err := fonts.GetFallback()
+// Get the fallback font (sans-serif variant)
+fallback, err := fonts.GetFallback(fonts.FallbackSans)
+if err != nil {
+    log.Fatal(err)
+}
+
+// Get the monospace fallback variant
+monoFallback, err := fonts.GetFallback(fonts.FallbackMono)
 if err != nil {
     log.Fatal(err)
 }
@@ -159,7 +196,7 @@ func (l *FontLoader) LoadFont(name string, style *fonts.FontStyle) (*fonts.Font,
     font, err := fonts.GetFont(name, style)
     if err != nil {
         // Try fallback
-        font, err = fonts.GetFallback()
+        font, err = fonts.GetFallback(fonts.FallbackSans)
         if err != nil {
             return nil, err
         }
@@ -219,7 +256,7 @@ func (l *FontLoader) LoadFont(name string, style *fonts.FontStyle) (*fonts.Font,
            font, err = fonts.GetFont(name, nil)
            if err != nil {
                // Try fallback
-               return fonts.GetFallback()
+               return fonts.GetFallback(fonts.FallbackSans)
            }
        }
        return font, nil
@@ -258,4 +295,3 @@ func findClosestStyle(available []*fonts.Font, desired fonts.FontStyle) *fonts.F
     
     return best
 }
-```
