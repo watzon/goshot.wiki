@@ -2,7 +2,8 @@
 
 ### Getting Started
 - [📥 Installation](Installation)
-- [🚀 CLI Usage](CLI-Usage) _(coming soon)_
+- [🚀 CLI Usage](CLI-Usage)
+- [🔧 Configuration](Configuration)
 - [🎨 Color Schemes](Color-Schemes)
 
 ### Library Documentation
@@ -12,13 +13,6 @@
   - [🎯 Canvas](Library-Usage-Canvas)
   - [📝 Content](Library-Usage-Content)
   - [🔤 Fonts](Library-Usage-Fonts)
-
-<!-- ### Configuration
-- [⚙️ Configuration](Configuration)
-  - Environment Variables
-  - Component Configuration
-  - Configuration Profiles
-  - Best Practices -->
 
 ### Development
 - [🤝 Contributing](Contributing)
