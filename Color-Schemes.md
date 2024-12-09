@@ -88,21 +88,21 @@ Goshot includes a ton of color schemes, including all of those available in [Chr
 ## Color Blindness Friendly Schemes
 
 
-- [blueprint](#blueprint)
+- [blueprint](#blueprint-colorblind-friendly)
 
-- [glacier-ice](#glacier-ice)
+- [glacier-ice](#glacier-ice-colorblind-friendly)
 
-- [modern-term](#modern-term)
+- [modern-term](#modern-term-colorblind-friendly)
 
-- [neo-noir](#neo-noir)
+- [neo-noir](#neo-noir-colorblind-friendly)
 
-- [obsidian-deep](#obsidian-deep)
+- [obsidian-deep](#obsidian-deep-colorblind-friendly)
 
-- [papercut](#papercut)
+- [papercut](#papercut-colorblind-friendly)
 
-- [parchment-scroll](#parchment-scroll)
+- [parchment-scroll](#parchment-scroll-colorblind-friendly)
 
-- [secret-garden](#secret-garden)
+- [secret-garden](#secret-garden-colorblind-friendly)
 
  
 ## Examples
