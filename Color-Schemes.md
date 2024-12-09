@@ -92,7 +92,7 @@ Goshot includes a ton of color schemes, including all of those available in [Chr
 
 - [glacier-ice](#glacier-ice-colorblind-friendly)
 
-- [modern-term](#modern-term-colorblind-friendly)
+- [terminal](#terminal-colorblind-friendly)
 
 - [neo-noir](#neo-noir-colorblind-friendly)
 
