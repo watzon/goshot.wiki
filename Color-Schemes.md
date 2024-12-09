@@ -2,22 +2,26 @@
 
 Goshot includes a ton of color schemes, including all of those available in [Chroma](https://github.com/alecthomas/chroma) and several that are not. Some of these are specifically designed to be color blind friendly, making Goshot a great choice for accessibility.
 
-## All Schemes
+## Table of Contents
+- Color Blindness Friendly Schemes
+    - [blueprint](#blueprint-colorblind-friendly)
+    - [glacier](#glacier-colorblind-friendly)
+    - [terminal](#terminal-colorblind-friendly)
+    - [neonoir](#neonoir-colorblind-friendly)
+    - [obsidian](#obsidian-colorblind-friendly)
+    - [papercut](#papercut-colorblind-friendly)
+    - [parchment](#parchment-colorblind-friendly)
+    - [garden](#garden-colorblind-friendly)
 
-
-- [Available Color Schemes](#available-color-schemes)
-  - [All Schemes](#all-schemes)
-  - [Color Blindness Friendly Schemes](#color-blindness-friendly-schemes)
-  - [Examples](#examples)
+- Other Schemes
     - [abap](#abap)
     - [algol](#algol)
-    - [algol\_nu](#algol_nu)
+    - [algol_nu](#algol_nu)
     - [arduino](#arduino)
     - [autumn](#autumn)
     - [average](#average)
     - [ayu-dark](#ayu-dark)
     - [base16-snazzy](#base16-snazzy)
-    - [blueprint (colorblind friendly)](#blueprint-colorblind-friendly)
     - [borland](#borland)
     - [bw](#bw)
     - [catppuccin-frappe](#catppuccin-frappe)
@@ -31,13 +35,11 @@ Goshot includes a ton of color schemes, including all of those available in [Chr
     - [emacs](#emacs)
     - [friendly](#friendly)
     - [fruity](#fruity)
-    - [garden](#garden)
     - [github](#github)
     - [github-dark](#github-dark)
-    - [glacier](#glacier)
     - [gruvbox](#gruvbox)
     - [gruvbox-light](#gruvbox-light)
-    - [hr\_high\_contrast](#hr_high_contrast)
+    - [hr_high_contrast](#hr_high_contrast)
     - [hrdark](#hrdark)
     - [igor](#igor)
     - [lovelace](#lovelace)
@@ -48,19 +50,15 @@ Goshot includes a ton of color schemes, including all of those available in [Chr
     - [monokailight](#monokailight)
     - [murphy](#murphy)
     - [native](#native)
-    - [neonoir](#neonoir)
     - [nord](#nord)
-    - [obsidian](#obsidian)
     - [onedark](#onedark)
     - [onesenterprise](#onesenterprise)
-    - [papercut (colorblind friendly)](#papercut-colorblind-friendly)
     - [paraiso-dark](#paraiso-dark)
     - [paraiso-light](#paraiso-light)
-    - [parchment](#parchment)
     - [pastie](#pastie)
     - [perldoc](#perldoc)
     - [pygments](#pygments)
-    - [rainbow\_dash](#rainbow_dash)
+    - [rainbow_dash](#rainbow_dash)
     - [rose-pine](#rose-pine)
     - [rose-pine-dawn](#rose-pine-dawn)
     - [rose-pine-moon](#rose-pine-moon)
@@ -72,7 +70,6 @@ Goshot includes a ton of color schemes, including all of those available in [Chr
     - [swapoff](#swapoff)
     - [synthwave84](#synthwave84)
     - [tango](#tango)
-    - [terminal](#terminal)
     - [tokyonight-day](#tokyonight-day)
     - [tokyonight-moon](#tokyonight-moon)
     - [tokyonight-night](#tokyonight-night)
@@ -85,26 +82,7 @@ Goshot includes a ton of color schemes, including all of those available in [Chr
     - [xcode](#xcode)
     - [xcode-dark](#xcode-dark)
 
-## Color Blindness Friendly Schemes
 
-
-- [blueprint](#blueprint-colorblind-friendly)
-
-- [glacier-ice](#glacier-ice-colorblind-friendly)
-
-- [terminal](#terminal-colorblind-friendly)
-
-- [neo-noir](#neo-noir-colorblind-friendly)
-
-- [obsidian-deep](#obsidian-deep-colorblind-friendly)
-
-- [papercut](#papercut-colorblind-friendly)
-
-- [parchment-scroll](#parchment-scroll-colorblind-friendly)
-
-- [secret-garden](#secret-garden-colorblind-friendly)
-
- 
 ## Examples
 
 
@@ -196,7 +174,7 @@ Goshot includes a ton of color schemes, including all of those available in [Chr
 ![fruity](./assets/images/examples/fruity.png)
 
 
-### garden
+### garden (colorblind friendly)
 ![garden](./assets/images/examples/garden.png)
 
 
@@ -208,7 +186,7 @@ Goshot includes a ton of color schemes, including all of those available in [Chr
 ![github-dark](./assets/images/examples/github-dark.png)
 
 
-### glacier
+### glacier (colorblind friendly)
 ![glacier](./assets/images/examples/glacier.png)
 
 
@@ -264,7 +242,7 @@ Goshot includes a ton of color schemes, including all of those available in [Chr
 ![native](./assets/images/examples/native.png)
 
 
-### neonoir
+### neonoir (colorblind friendly)
 ![neonoir](./assets/images/examples/neonoir.png)
 
 
@@ -272,7 +250,7 @@ Goshot includes a ton of color schemes, including all of those available in [Chr
 ![nord](./assets/images/examples/nord.png)
 
 
-### obsidian
+### obsidian (colorblind friendly)
 ![obsidian](./assets/images/examples/obsidian.png)
 
 
@@ -296,7 +274,7 @@ Goshot includes a ton of color schemes, including all of those available in [Chr
 ![paraiso-light](./assets/images/examples/paraiso-light.png)
 
 
-### parchment
+### parchment (colorblind friendly)
 ![parchment](./assets/images/examples/parchment.png)
 
 
@@ -360,7 +338,7 @@ Goshot includes a ton of color schemes, including all of those available in [Chr
 ![tango](./assets/images/examples/tango.png)
 
 
-### terminal
+### terminal (colorblind friendly)
 ![terminal](./assets/images/examples/terminal.png)
 
 
