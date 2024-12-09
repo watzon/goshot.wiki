@@ -13,36 +13,45 @@ By participating in this project, you are expected to uphold our Code of Conduct
 - Be collaborative
 - Gracefully accept constructive criticism
 
-
 ## 📁 Project Structure
 
 ```
 .
 ├── cmd/
 │   ├── goshot/          # CLI implementation
-│   └── examples/        # Example code
+│   └── examples/        # Example code and demos
 ├── pkg/
 │   ├── background/      # Background processing
 │   │   ├── background.go # Main background interface
 │   │   ├── color.go     # Solid color backgrounds
 │   │   ├── gradient.go  # Gradient backgrounds
-│   │   └── image.go     # Image backgrounds
+│   │   ├── image.go     # Image backgrounds
+│   │   └── shadow.go    # Shadow effects
 │   ├── chrome/          # Window styling and rendering
-│   │   ├── chrome.go    # Window chrome rendering
-│   │   └── macos.go     # macOS-specific window chrome
-│   │   └── windows11.go # Windows 11-specific window chrome
+│   │   ├── chrome.go    # Window chrome interface
+│   │   ├── mac.go       # macOS window chrome
+│   │   ├── windows.go   # Windows window chrome
+│   │   ├── gnome.go     # GNOME window chrome
 │   │   └── utils.go     # Utility functions
+│   ├── content/         # Content rendering
+│   │   ├── content.go   # Content interface
+│   │   ├── code/        # Code rendering
+│   │   │   ├── code.go      # Code renderer
+│   │   │   ├── formatter.go # Code formatting
+│   │   │   ├── redactor.go  # Code redaction
+│   │   │   └── themes/      # Syntax themes
+│   │   └── term/        # Terminal rendering
+│   │       ├── term.go      # Terminal renderer
+│   │       └── themes/      # Terminal themes
 │   ├── fonts/           # Font loading and management
 │   │   ├── fonts.go     # Core font functionality
-│   │   ├── fonts_bundled.go   # Bundled font support
-│   │   └── fonts_nobundled.go # Fallback for bundled fonts
-│   │   └── bundled/     # Bundled font files
+│   │   ├── embedded/    # Embedded fonts
+│   │   └── utils.go     # Font utilities
 │   ├── render/          # Final image composition
 │   │   ├── canvas.go    # Main rendering canvas
 │   │   └── export.go    # Export functionality
-│   └── syntax/          # Syntax highlighting
-│       ├── syntax.go    # Main syntax interface
-│       └── render.go    # Syntax rendering
+│   ├── utils/           # Shared utilities
+│   └── version/         # Version information
 ├── go.mod
 ├── go.sum
 └── README.md
@@ -60,7 +69,7 @@ By participating in this project, you are expected to uphold our Code of Conduct
      ```
 
 2. **Set Up Development Environment**
-   - Install Go (1.20 or later)
+   - Install Go (1.21 or later)
    - Install required dependencies:
      ```bash
      go mod download
@@ -97,75 +106,38 @@ By participating in this project, you are expected to uphold our Code of Conduct
    - Fill out the PR template with all relevant information
    - Link any related issues
 
-## Pull Request Guidelines
+## Coding Guidelines
 
-### PR Title Format
-Use one of these prefixes:
-- `feat:` for new features
-- `fix:` for bug fixes
-- `docs:` for documentation changes
-- `test:` for test changes
-- `refactor:` for code refactoring
-- `chore:` for routine tasks and maintenance
+1. **Code Style**
+   - Follow standard Go code formatting (`go fmt`)
+   - Use meaningful variable and function names
+   - Add comments for complex logic
+   - Keep functions focused and concise
 
-Example: `feat: add gradient background support`
+2. **Error Handling**
+   - Return errors instead of panicking
+   - Use descriptive error messages
+   - Wrap errors with context when appropriate
+   ```go
+   if err != nil {
+       return fmt.Errorf("failed to render code: %w", err)
+   }
+   ```
 
-### PR Description
-Include:
-- What changes you've made
-- Why you've made these changes
-- How to test the changes
-- Any breaking changes
-- Screenshots (if relevant)
+3. **Interface Design**
+   - Keep interfaces small and focused
+   - Use the `With*` pattern for option methods
+   - Provide sensible defaults
+   ```go
+   type Renderer interface {
+       Render() (image.Image, error)
+   }
 
-## Code Style Guidelines
-
-### Go Code Style
-- Follow the [Go Code Review Comments](https://github.com/golang/go/wiki/CodeReviewComments)
-- Use `gofmt` to format your code
-- Follow these naming conventions:
-  ```go
-  // Package names should be short and clear
-  package background
-
-  // Interface names should usually end in -er
-  type Renderer interface {
-      Render() error
-  }
-
-  // Getter methods should not include Get
-  func (c *Canvas) Size() (width, height int)
-
-  // Acronyms should be all caps
-  var HTTPClient *http.Client
-  ```
-
-### Documentation Style
-- Write clear, concise documentation
-- Include examples where appropriate
-- Use proper markdown formatting
-- Keep line length under 100 characters
-- Use code blocks with language specifiers
-
-### Commit Messages
-Follow these guidelines:
-```
-<type>(<scope>): <subject>
-
-<body>
-
-<footer>
-```
-
-Example:
-```
-feat(background): add gradient background support
-
-Implement linear and radial gradient backgrounds with customizable
-colors and stops. Include tests and documentation.
-
-Closes #123
-```
+   func (r *MyRenderer) WithOption(opt string) *MyRenderer {
+       r.option = opt
+       return r
+   }
+   ```
 
 ## Testing Guidelines
 
@@ -174,73 +146,73 @@ Closes #123
    - Follow table-driven test patterns
    - Use meaningful test names
    ```go
-   func TestGradientBackground_Render(t *testing.T) {
+   func TestRenderer_WithOption(t *testing.T) {
        tests := []struct {
            name     string
-           gradient *GradientBackground
-           want     image.Image
-           wantErr  bool
+           option   string
+           expected string
        }{
-           // test cases...
+           {
+               name:     "valid option",
+               option:   "test",
+               expected: "test",
+           },
        }
-       // ...
+
+       for _, tt := range tests {
+           t.Run(tt.name, func(t *testing.T) {
+               r := NewRenderer()
+               r.WithOption(tt.option)
+               if r.option != tt.expected {
+                   t.Errorf("got %v, want %v", r.option, tt.expected)
+               }
+           })
+       }
    }
    ```
 
-2. **Integration Tests**
-   - Test interactions between components
-   - Use realistic test data
-   - Clean up test resources
+2. **Visual Testing**
+   - Add example images for visual changes
+   - Test with different themes and configurations
+   - Consider accessibility in visual designs
 
 ## Documentation Guidelines
 
 1. **Code Documentation**
    - Document all exported types and functions
-   - Include examples in documentation
-   - Use complete sentences
-   ```go
-   // GradientBackground represents a gradient background configuration.
-   // It supports both linear and radial gradients with multiple color stops.
-   type GradientBackground struct {
-       // Type defines whether this is a linear or radial gradient.
-       Type GradientType
-       
-       // Stops contains the color stops for this gradient.
-       Stops []GradientStop
-   }
-   ```
+   - Include examples for complex functionality
+   - Keep comments up to date with code changes
 
 2. **Wiki Documentation**
-   - Keep documentation up-to-date
+   - Update relevant wiki pages
    - Include code examples
-   - Use proper formatting
-   - Add screenshots where helpful
+   - Add visual examples where appropriate
+   - Keep the sidebar up to date
 
-## Issue Guidelines
+3. **Examples**
+   - Add examples for new features
+   - Update existing examples
+   - Include comments explaining the code
 
-When creating an issue:
+## Best Practices
 
-1. **Bug Reports**
-   - Describe the bug clearly
-   - Include steps to reproduce
-   - Provide system information
-   - Include error messages
-   - Add screenshots if relevant
+1. **Performance**
+   - Profile code for performance bottlenecks
+   - Optimize image operations
+   - Reuse objects when possible
+   - Close resources properly
 
-2. **Feature Requests**
-   - Describe the feature
-   - Explain why it's needed
-   - Provide example use cases
-   - Consider implementation details
+2. **Memory Management**
+   - Be mindful of large image allocations
+   - Clean up resources in defer statements
+   - Use appropriate buffer sizes
 
-## Getting Help
-
-If you need help:
-
-1. Check the [documentation](https://github.com/watzon/goshot/wiki)
-2. Search existing [issues](https://github.com/watzon/goshot/issues)
-3. Ask in the [discussions](https://github.com/watzon/goshot/discussions)
+3. **Compatibility**
+   - Test on different platforms
+   - Consider font availability
+   - Handle different color spaces
+   - Support various image formats
 
 ## License
 
-By contributing to Goshot, you agree that your contributions will be licensed under the project's [MIT License](LICENSE).
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

@@ -13,7 +13,7 @@ import (
 // Get a font by name (uses system fonts)
 font, err := fonts.GetFont("Arial", nil)
 if err != nil {
-    // Falls back to Monaspace Argon (sans) or Neon (mono) if the font is not found
+    // Falls back to Inter (sans) or JetBrains Mono (mono) if the font is not found
     font, err = fonts.GetFallback(fonts.FallbackSans)
     if err != nil {
         log.Fatal(err)
@@ -29,11 +29,12 @@ theme := chrome.Theme{
 
 ## Font Styles
 
-Goshot supports various font styles and weights:
+Goshot supports various font styles, weights, and stretches:
 
 ```go
 style := &fonts.FontStyle{
     Weight:    fonts.WeightBold,
+    Stretch:   fonts.StretchNormal,
     Italic:    true,
     Condensed: false,
     Mono:      false,
@@ -43,7 +44,7 @@ style := &fonts.FontStyle{
 boldItalicFont, err := fonts.GetFont("Roboto", style)
 ```
 
-### Available Font Weights
+### Font Weights
 
 ```go
 const (
@@ -60,35 +61,50 @@ const (
 )
 ```
 
-### Variable Font Axes
-
-> [!NOTE]
-> Support for variable fonts will be coming in the future, but requires a new font library that's capable of parsing OpenType font tables.
-
-Goshot supports variable fonts with the following common axes:
+### Font Stretches
 
 ```go
 const (
-    AxisWeight      = "wght" // Weight axis
-    AxisWidth       = "wdth" // Width axis
-    AxisSlant       = "slnt" // Slant axis
-    AxisItalic      = "ital" // Italic axis
-    AxisOpticalSize = "opsz" // Optical size axis
-    AxisTexture     = "TXTR" // Texture healing
-    AxisLigatures   = "liga" // Ligatures
+    StretchUltraCondensed FontStretch = iota + 1
+    StretchExtraCondensed
+    StretchCondensed
+    StretchSemiCondensed
+    StretchNormal
+    StretchSemiExpanded
+    StretchExpanded
+    StretchExtraExpanded
+    StretchUltraExpanded
 )
 ```
 
-For Monaspace fonts specifically, these ranges are supported:
+## Embedded Fonts
+
+Goshot comes with several high-quality fonts embedded:
+
+1. **JetBrains Mono Nerd Font** (Monospace)
+   - Regular
+   - Medium
+   - Bold
+   - Italic
+
+2. **Inter** (Sans-serif)
+   - Regular
+   - Italic
+
+3. **Cantarell** (Sans-serif)
+   - Regular
+   - Bold
+   - Italic
+   - Bold Italic
+
+These fonts are used as fallbacks when system fonts are not available:
+
 ```go
-const (
-    MonaspaceWeightMin = 200
-    MonaspaceWeightMax = 800
-    MonaspaceWidthMin  = 100
-    MonaspaceWidthMax  = 125
-    MonaspaceSlantMin  = -11
-    MonaspaceSlantMax  = 1
-)
+// Get the fallback monospace font (JetBrains Mono)
+monoFont, err := fonts.GetFallback(fonts.FallbackMono)
+
+// Get the fallback sans-serif font (Inter)
+sansFont, err := fonts.GetFallback(fonts.FallbackSans)
 ```
 
 ## System Fonts
@@ -96,202 +112,69 @@ const (
 Goshot can use fonts installed on your system:
 
 ```go
+// Check if a font is available
+if fonts.IsFontAvailable("Arial") {
+    font, err := fonts.GetFont("Arial", nil)
+    // ...
+}
+
 // List all available system fonts
 availableFonts := fonts.ListFonts()
 for _, fontName := range availableFonts {
     fmt.Printf("Found font: %s\n", fontName)
 }
-```
 
-### System Font Locations
-
-Goshot searches for fonts in these standard locations:
-
-- Linux:
-  - `~/.fonts`
-  - `~/.local/share/fonts`
-  - `/usr/share/fonts`
-  - `/usr/local/share/fonts`
-- macOS:
-  - `/System/Library/Fonts`
-  - `/Library/Fonts`
-  - `~/Library/Fonts`
-- Windows:
-  - `C:\Windows\Fonts`
-
-## Font Variants
-
-You can work with different variants of the same font family:
-
-```go
 // Get all variants of a font
 variants, err := fonts.GetFontVariants("Roboto")
-if err != nil {
-    log.Fatal(err)
-}
-
 for _, font := range variants {
-    fmt.Printf("Variant: Weight=%d, Italic=%v, Condensed=%v\n",
-        font.Style.Weight, font.Style.Italic, font.Style.Condensed)
+    fmt.Printf("Variant: Weight=%d, Italic=%v\n", font.Style.Weight, font.Style.Italic)
 }
 ```
 
-## Font Face Creation
+## Advanced Features
 
-Create font faces for rendering:
+### Monospace Rendering
+
+Goshot provides special support for monospace fonts:
 
 ```go
-// Create a font face with specific size
-face, err := font.GetFontFace(14.0) // 14pt size
+// Check if a font is monospace
+font, _ := fonts.GetFont("JetBrains Mono", nil)
+if font.IsMono() {
+    // Font is monospace
+}
+
+// Get a monospace face with specific size and cell width
+face, err := font.GetMonoFace(12, 0) // 0 means use natural width
 if err != nil {
     log.Fatal(err)
 }
-
-// Use the face for rendering
-// The face implements font.Face interface
+defer face.Close()
 ```
 
-## Bundled Fonts
-
-Goshot includes Monaspace fonts (Argon and Neon) as fallback fonts:
+### Font Measurements
 
 ```go
-// Get the fallback font (sans-serif variant)
-fallback, err := fonts.GetFallback(fonts.FallbackSans)
-if err != nil {
-    log.Fatal(err)
-}
+// Measure string width
+width, err := font.MeasureString("Hello", 12, nil)
 
-// Get the monospace fallback variant
-monoFallback, err := fonts.GetFallback(fonts.FallbackMono)
-if err != nil {
-    log.Fatal(err)
-}
-```
-
-## Advanced Usage
-
-### Font Cache Management
-
-```go
-// Clear the font cache if needed
-fonts.ClearCache()
-```
-
-### Custom Font Loading
-
-```go
-type FontLoader struct {
-    cache map[string]*fonts.Font
-}
-
-func (l *FontLoader) LoadFont(name string, style *fonts.FontStyle) (*fonts.Font, error) {
-    // Try cache first
-    cacheKey := fmt.Sprintf("%s-%v", name, style)
-    if cached, ok := l.cache[cacheKey]; ok {
-        return cached, nil
-    }
-
-    // Try to load from system
-    font, err := fonts.GetFont(name, style)
-    if err != nil {
-        // Try fallback
-        font, err = fonts.GetFallback(fonts.FallbackSans)
-        if err != nil {
-            return nil, err
-        }
-    }
-
-    // Cache the result
-    l.cache[cacheKey] = font
-    return font, nil
-}
+// Get maximum glyph width
+maxWidth, err := font.GetMaxWidth()
 ```
 
 ## Best Practices
 
 1. **Font Selection**
    - Use system fonts when available for consistent appearance
-   - Provide fallbacks for missing fonts
-   - Consider font licensing when bundling fonts
+   - Rely on embedded fonts as reliable fallbacks
+   - Consider font licensing when bundling additional fonts
 
 2. **Performance**
-   ```go
-   // Cache fonts for repeated use
-   type FontManager struct {
-       fonts map[string]*fonts.Font
-       mu    sync.RWMutex
-   }
+   - Cache font faces when rendering multiple times
+   - Close font faces when done to free resources
+   - Use `IsFontAvailable()` for quick font availability checks
 
-   func (m *FontManager) GetFont(name string) (*fonts.Font, error) {
-       m.mu.RLock()
-       if font, ok := m.fonts[name]; ok {
-           m.mu.RUnlock()
-           return font, nil
-       }
-       m.mu.RUnlock()
-
-       font, err := fonts.GetFont(name, nil)
-       if err != nil {
-           return nil, err
-       }
-
-       m.mu.Lock()
-       m.fonts[name] = font
-       m.mu.Unlock()
-
-       return font, nil
-   }
-   ```
-
-3. **Error Handling**
-   ```go
-   func getFontWithFallback(name string, style *fonts.FontStyle) (*fonts.Font, error) {
-       font, err := fonts.GetFont(name, style)
-       if err != nil {
-           // Log the error but don't fail
-           log.Printf("Failed to load font %s: %v", name, err)
-           
-           // Try without style
-           font, err = fonts.GetFont(name, nil)
-           if err != nil {
-               // Try fallback
-               return fonts.GetFallback(fonts.FallbackSans)
-           }
-       }
-       return font, nil
-   }
-   ```
-
-## Common Patterns
-
-### Font Style Matching
-
-```go
-func findClosestStyle(available []*fonts.Font, desired fonts.FontStyle) *fonts.Font {
-    var best *fonts.Font
-    var bestScore int
-
-    for _, font := range available {
-        score := 0
-        
-        // Weight match
-        weightDiff := abs(int(font.Style.Weight) - int(desired.Weight))
-        score += 100 - (weightDiff * 10)
-        
-        // Style matches
-        if font.Style.Italic == desired.Italic {
-            score += 50
-        }
-        if font.Style.Condensed == desired.Condensed {
-            score += 50
-        }
-        
-        if score > bestScore {
-            best = font
-            bestScore = score
-        }
-    }
-    
-    return best
-}
+3. **Monospace Handling**
+   - Use `GetMonoFace()` for fixed-width rendering
+   - Check `IsMono()` before assuming monospace behavior
+   - Consider font metrics when mixing different fonts

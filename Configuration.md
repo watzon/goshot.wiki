@@ -1,306 +1,162 @@
-# Configuration
+# CLI Configuration
 
-> [!WARNING]  
-> This whole file is a TODO and most things do not work yet.
+This guide covers the configuration options available for the Goshot CLI. Configuration can be managed through command-line flags or a configuration file.
 
-This guide covers all configuration options available in Goshot, from basic settings to advanced customization.
+## Configuration File
 
-## Global Configuration
+Goshot looks for a configuration file in the following locations:
+- `$HOME/.config/goshot/config.yaml` (Unix)
+- `%APPDATA%\goshot\config.yaml` (Windows)
 
-### Environment Variables
-
-Goshot respects the following environment variables:
-
-```bash
-# Font paths
-GOSHOT_FONT_PATH       # Additional directories to search for fonts
-GOSHOT_FALLBACK_FONT   # Path to a custom fallback font file
-
-# Cache settings
-GOSHOT_CACHE_DIR       # Directory for caching fonts and other assets
-GOSHOT_DISABLE_CACHE   # Set to "1" to disable caching
-```
-
-## Component Configuration
-
-### Canvas Settings
-
-The canvas is the main rendering surface and can be configured through the `CodeStyle` struct:
-
-```go
-style := &render.CodeStyle{
-    // Syntax highlighting options
-    Theme:           "dracula",    // Syntax highlighting theme
-    Language:        "go",         // Programming language
-    TabWidth:        4,            // Number of spaces per tab
-    ShowLineNumbers: true,         // Show line numbers
-    
-    // Line number configuration
-    LineNumberRange: render.LineRange{
-        Start: 1,   // First line number
-        End:   100, // Last line number
-    },
-    
-    // Line highlighting
-    LineHighlightRanges: []render.LineRange{
-        {Start: 5, End: 8},   // Highlight lines 5-8
-        {Start: 12, End: 12}, // Highlight line 12
-    },
-}
-```
-
-### Window Chrome Configuration
-
-Each window chrome style can be configured using themes and options:
-
-```go
-// Theme configuration
-theme := chrome.Theme{
-    // Title bar appearance
-    TitleFont:         "SF Pro",
-    TitleBackground:   color.RGBA{R: 40, G: 40, B: 40, A: 255},
-    TitleText:         color.RGBA{R: 200, G: 200, B: 200, A: 255},
-    ControlsColor:     color.RGBA{R: 255, G: 255, B: 255, A: 255},
-    
-    // Content area appearance
-    ContentBackground: color.RGBA{R: 30, G: 30, B: 30, A: 255},
-    TextColor:        color.RGBA{R: 200, G: 200, B: 200, A: 255},
-    DarkTextColor:    color.RGBA{R: 50, G: 50, B: 50, A: 255},
-}
-
-// Chrome options
-chromeOpts := []chrome.ChromeOption{
-    chrome.WithTitle("main.go"),
-    chrome.WithDarkMode(true),
-    chrome.WithTitleBar(true),
-    chrome.WithCornerRadius(6),
-}
-
-// Apply configuration
-windowChrome := chrome.NewMacChrome(chromeOpts...).
-    SetTheme(theme)
-```
-
-### Background Configuration
-
-Different background types have their own configuration options:
-
-```go
-// Solid color background
-solidBg := background.NewColorBackground().
-    SetColor(color.RGBA{R: 30, G: 30, B: 30, A: 255}).
-    SetPadding(40).
-    SetCornerRadius(10)
-
-// Gradient background
-gradientBg := background.NewGradientBackground(
-    background.LinearGradient,
-    background.GradientStop{Color: color.RGBA{R: 30, G: 30, B: 30, A: 255}, Position: 0},
-    background.GradientStop{Color: color.RGBA{R: 60, G: 60, B: 60, A: 255}, Position: 1},
-).SetAngle(45).
-  SetPadding(40).
-  SetCornerRadius(10)
-
-// Image background
-imageBg := background.NewImageBackground(img).
-    SetScaleMode(background.ImageScaleFill).
-    SetBlurRadius(3.0).
-    SetOpacity(0.9).
-    SetPadding(40).
-    SetCornerRadius(10)
-```
-
-### Font Configuration
-
-Font management can be configured through styles and options:
-
-```go
-// Font style configuration
-style := &fonts.FontStyle{
-    Weight:    fonts.WeightBold,
-    Italic:    true,
-    Condensed: false,
-    Mono:      false,
-}
-
-// Font face configuration
-face, err := font.GetFontFace(14.0) // 14pt size
-```
-
-## Configuration Profiles
-
-Here are some example configuration profiles for common use cases:
-
-### Dark Mode Profile
-
-```go
-func DarkModeConfig() (*render.Canvas, error) {
-    // Chrome configuration
-    chromeTheme := chrome.Theme{
-        TitleBackground:   color.RGBA{R: 40, G: 40, B: 40, A: 255},
-        TitleText:        color.RGBA{R: 200, G: 200, B: 200, A: 255},
-        ContentBackground: color.RGBA{R: 30, G: 30, B: 30, A: 255},
-    }
-    
-    windowChrome := chrome.NewMacChrome(
-        chrome.WithDarkMode(true),
-        chrome.WithCornerRadius(6),
-    ).SetTheme(chromeTheme)
-    
-    // Background configuration
-    bg := background.NewGradientBackground(
-        background.LinearGradient,
-        background.GradientStop{Color: color.RGBA{R: 30, G: 30, B: 30, A: 255}, Position: 0},
-        background.GradientStop{Color: color.RGBA{R: 50, G: 50, B: 50, A: 255}, Position: 1},
-    ).SetPadding(40)
-    
-    // Create and configure canvas
-    return render.NewCanvas().
-        SetChrome(windowChrome).
-        SetBackground(bg).
-        SetCodeStyle(&render.CodeStyle{
-            Theme:           "dracula",
-            ShowLineNumbers: true,
-            TabWidth:        4,
-        }), nil
-}
-```
-
-### Light Mode Profile
-
-```go
-func LightModeConfig() (*render.Canvas, error) {
-    // Chrome configuration
-    chromeTheme := chrome.Theme{
-        TitleBackground:   color.RGBA{R: 240, G: 240, B: 240, A: 255},
-        TitleText:        color.RGBA{R: 50, G: 50, B: 50, A: 255},
-        ContentBackground: color.RGBA{R: 255, G: 255, B: 255, A: 255},
-    }
-    
-    windowChrome := chrome.NewMacChrome(
-        chrome.WithDarkMode(false),
-        chrome.WithCornerRadius(6),
-    ).SetTheme(chromeTheme)
-    
-    // Background configuration
-    bg := background.NewColorBackground().
-        SetColor(color.RGBA{R: 255, G: 255, B: 255, A: 255}).
-        SetPadding(40)
-    
-    // Create and configure canvas
-    return render.NewCanvas().
-        SetChrome(windowChrome).
-        SetBackground(bg).
-        SetCodeStyle(&render.CodeStyle{
-            Theme:           "github",
-            ShowLineNumbers: true,
-            TabWidth:        4,
-        }), nil
-}
-```
-
-## Best Practices
-
-1. **Configuration Organization**
-   - Keep related configuration options together
-   - Use configuration profiles for common scenarios
-   - Consider environment-specific configurations
-
-2. **Theme Consistency**
-   - Maintain consistent colors across components
-   - Match background and chrome styles
-   - Consider accessibility in color choices
-
-3. **Performance**
-   - Cache configuration profiles when possible
-   - Reuse theme and style objects
-   - Consider memory usage with complex configurations
-
-4. **Error Handling**
-   ```go
-   func loadConfig() (*render.Canvas, error) {
-       canvas := render.NewCanvas()
-       
-       // Load and validate each component
-       if err := configureChrome(canvas); err != nil {
-           return nil, fmt.Errorf("chrome config: %v", err)
-       }
-       
-       if err := configureBackground(canvas); err != nil {
-           return nil, fmt.Errorf("background config: %v", err)
-       }
-       
-       if err := configureSyntax(canvas); err != nil {
-           return nil, fmt.Errorf("syntax config: %v", err)
-       }
-       
-       return canvas, nil
-   }
-   ```
-
-## Configuration File Example
-
-While Goshot doesn't require a configuration file, you might want to create one for your application. Here's an example structure:
+The configuration file uses YAML format and supports all the same options as the command-line flags. Here's an example configuration:
 
 ```yaml
-# goshot.yaml
-chrome:
-  style: macos
-  dark_mode: true
-  corner_radius: 6
-  title: "Code Example"
-  theme:
-    title_font: "SF Pro"
-    title_background: "#282828"
-    title_text: "#C8C8C8"
+# Input/Output settings
+io:
+  # Default output filename for screenshots. Supports templating with the following variables and functions:
+  #
+  # Template Functions:
+  # - {{ formatDate "format" }} - Format current date/time (Go time format, e.g. "2006-01-02_15-04-05")
+  #
+  # File Variables (from input file):
+  # - {{ .Filename }} - Input filename with extension (e.g., "code.go", "clipboard", or "stdin")
+  # - {{ .FileBase }} - Input filename without extension (e.g., "code" or "goshot")
+  # - {{ .FileExt }} - Input file extension with dot (e.g., ".go" or "")
+  # - {{ .FileDir }} - Directory containing the input file (or cwd for clipboard/stdin)
+  #
+  # System Variables:
+  # - {{ .User }} - Current username
+  # - {{ .Host }} - Hostname
+  # - {{ .Path }} - Current working directory
+  output_file: "code.png"
+  # Automatically copy the generated image to clipboard
+  copy_to_clipboard: false
 
-background:
-  type: gradient
-  gradient:
-    style: linear
-    angle: 45
-    stops:
-      - color: "#1E1E1E"
-        position: 0
-      - color: "#323232"
-        position: 1
-  padding: 40
-  corner_radius: 10
+# Appearance settings
+appearance:
+  # Window chrome style: "mac", "windows", or "gnome"
+  window_chrome: "mac"
+  # Theme for window controls (light/dark, empty for auto-detection)
+  chrome_theme_name: ""
+  # Use light mode for syntax highlighting
+  light_mode: false
+  # Syntax highlighting theme (e.g., "ayu-dark", "monokai", "github")
+  theme: "ayu-dark"
+  # Font family for code rendering
+  font: "JetBrainsMonoNerdFont"
+  # Line height multiplier for code text
+  line_height: 1.0
+  
+  # Background settings
+  background:
+    # Background color in hex format
+    color: "#ABB8C3"
+    # Optional background image
+    image:
+      # Path to image file
+      source: ""
+      # Image fit mode: "contain", "cover", "fill", "stretch", "tile"
+      fit: "cover"
+    # Gradient background settings
+    gradient:
+      # Gradient type: "linear", "radial", "angular", "diamond", "spiral", "square", "star"
+      type: ""
+      # List of color stops in format ["color;position", ...] (position: 0-100)
+      stops: ["#232323;0", "#383838;100"]
+      # Angle in degrees for linear gradients
+      angle: 45
+      # Center point for radial/angular gradients
+      center:
+        x: 0.5  # 0.0-1.0
+        y: 0.5  # 0.0-1.0
+      # Intensity of the gradient effect (1-10)
+      intensity: 5
+  
+  # Drop shadow settings
+  shadow:
+    # Shadow color in hex format with alpha
+    color: "#00000033"
+    # Blur radius in pixels
+    blur_radius: 0.0
+    # Shadow spread in pixels
+    spread: 0.0
+    # Shadow offset
+    offset:
+      x: 0.0  # Horizontal offset in pixels
+      y: 0.0  # Vertical offset in pixels
+  
+  # Show line numbers in code
+  line_numbers: true
+  # Corner radius for the entire image
+  corner_radius: 10.0
+  
+  # Window appearance settings
+  window:
+    # Show window control buttons
+    controls: true
+    # Custom window title (empty for default)
+    title: ""
+    # Corner radius for window chrome
+    corner_radius: 10.0
+  
+  # Layout and padding settings
+  layout:
+    # Padding between lines of code
+    line_padding: 2
+    # Tab width in spaces
+    tab_width: 4
+    # Minimum width of the output image (0 for auto)
+    min_width: 0
+    # Maximum width of the output image (0 for no limit)
+    max_width: 0
+    # Padding settings
+    padding:
+      horizontal: 40  # Left and right padding
+      vertical: 40    # Top and bottom padding
+      code:
+        top: 0      # Additional top padding for code
+        bottom: 0   # Additional bottom padding for code
+        left: 0     # Additional left padding for code
+        right: 0    # Additional right padding for code
+      line_numbers: 4  # Padding between line numbers and code
 
-code:
-  theme: dracula
-  tab_width: 4
-  show_line_numbers: true
-  highlight_lines: [5, 6, 7]
-  line_number_start: 1
+## Configuration Groups
 
-fonts:
-  title: "SF Pro"
-  code: "JetBrains Mono"
-  fallback: "Liberation Sans"
-```
+### Input/Output Options
+- `io.output_file`: Output file path with template support
+- `io.copy_to_clipboard`: Copy result to clipboard
 
-You can then load this configuration in your application:
+### Appearance Options
+- `appearance.window_chrome`: Window chrome style (mac, windows, gnome)
+- `appearance.chrome_theme_name`: Theme for the window chrome
+- `appearance.light_mode`: Use light mode
+- `appearance.theme`: Syntax highlighting theme
+- `appearance.font`: Font to use
+- `appearance.line_height`: Line height multiplier
+- `appearance.line_numbers`: Show line numbers
+- `appearance.corner_radius`: Corner radius for the image
 
-```go
-type Config struct {
-    Chrome     ChromeConfig     `yaml:"chrome"`
-    Background BackgroundConfig `yaml:"background"`
-    Code       CodeConfig       `yaml:"code"`
-    Fonts      FontConfig       `yaml:"fonts"`
-}
+### Background Options
+- `appearance.background.color`: Background color in hex format
+- `appearance.background.image.source`: Background image path
+- `appearance.background.image.fit`: Background image fit mode
+- `appearance.background.gradient.*`: Gradient settings (type, stops, angle, etc.)
 
-func LoadConfig(path string) (*Config, error) {
-    data, err := os.ReadFile(path)
-    if err != nil {
-        return nil, err
-    }
-    
-    var config Config
-    if err := yaml.Unmarshal(data, &config); err != nil {
-        return nil, err
-    }
-    
-    return &config, nil
-}
-```
+### Window Options
+- `appearance.window.controls`: Show window controls
+- `appearance.window.title`: Custom window title
+- `appearance.window.corner_radius`: Corner radius for window chrome
+
+### Shadow Options
+- `appearance.shadow.color`: Shadow color with alpha
+- `appearance.shadow.blur_radius`: Shadow blur radius
+- `appearance.shadow.spread`: Shadow spread distance
+- `appearance.shadow.offset.x`: Horizontal shadow offset
+- `appearance.shadow.offset.y`: Vertical shadow offset
+
+### Layout Options
+- `appearance.layout.line_padding`: Padding between lines
+- `appearance.layout.tab_width`: Number of spaces per tab
+- `appearance.layout.min_width`: Minimum width of output
+- `appearance.layout.max_width`: Maximum width of output
+- `appearance.layout.padding.*`: Various padding settings

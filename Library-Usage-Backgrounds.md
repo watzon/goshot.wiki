@@ -23,13 +23,14 @@ All background types implement the common Background interface:
 ```go
 type Background interface {
     // Render applies the background to the given content image
-    Render(content image.Image) image.Image
+    // It returns a new image with the background applied
+    Render(content image.Image) (image.Image, error)
 
-    // SetCornerRadius sets the corner radius for the background
-    SetCornerRadius(radius float64) Background
+    // WithCornerRadius sets the corner radius for the background
+    WithCornerRadius(radius float64) Background
 
-    // SetShadow sets the shadow configuration for the background
-    SetShadow(shadow Shadow) Background
+    // WithShadow sets the shadow configuration for the background
+    WithShadow(shadow Shadow) Background
 }
 ```
 
@@ -65,8 +66,8 @@ import (
 
 bg := background.NewColorBackground().
     SetColor(color.RGBA{R: 30, G: 30, B: 30, A: 255}).
-    SetPaddingDetailed(20, 30, 20, 30). // top, right, bottom, left
-    SetCornerRadius(10)
+    WithPaddingDetailed(20, 30, 20, 30). // top, right, bottom, left
+    WithCornerRadius(10)
 ```
 
 ## Gradient Backgrounds
@@ -94,9 +95,9 @@ bg := background.NewGradientBackground(
     background.GradientStop{Color: color.RGBA{R: 30, G: 30, B: 30, A: 255}, Position: 0},
     background.GradientStop{Color: color.RGBA{R: 60, G: 60, B: 60, A: 255}, Position: 1},
 ).
-    SetAngle(45).
-    SetPadding(40).
-    SetCornerRadius(10)
+    WithAngle(45).
+    WithPadding(40).
+    WithCornerRadius(10)
 ```
 
 ### Radial Gradient
@@ -106,9 +107,9 @@ bg := background.NewGradientBackground(
     background.GradientStop{Color: color.RGBA{R: 30, G: 30, B: 30, A: 255}, Position: 0},
     background.GradientStop{Color: color.RGBA{R: 60, G: 60, B: 60, A: 255}, Position: 1},
 ).
-    SetCenter(0.5, 0.5). // Center point (0-1 range)
-    SetPadding(40).
-    SetCornerRadius(10)
+    WithCenter(0.5, 0.5). // Center point (0-1 range)
+    WithPadding(40).
+    WithCornerRadius(10)
 ```
 
 ### Special Gradients
@@ -119,9 +120,9 @@ bg := background.NewGradientBackground(
     background.GradientStop{Color: color.RGBA{R: 30, G: 30, B: 30, A: 255}, Position: 0},
     background.GradientStop{Color: color.RGBA{R: 60, G: 60, B: 60, A: 255}, Position: 1},
 ).
-    SetIntensity(5.0). // Controls number of star points
-    SetPadding(40).
-    SetCornerRadius(10)
+    WithIntensity(5.0). // Controls number of star points
+    WithPadding(40).
+    WithCornerRadius(10)
 
 // Spiral gradient
 bg := background.NewGradientBackground(
@@ -129,9 +130,9 @@ bg := background.NewGradientBackground(
     background.GradientStop{Color: color.RGBA{R: 30, G: 30, B: 30, A: 255}, Position: 0},
     background.GradientStop{Color: color.RGBA{R: 60, G: 60, B: 60, A: 255}, Position: 1},
 ).
-    SetIntensity(3.0). // Controls spiral tightness
-    SetPadding(40).
-    SetCornerRadius(10)
+    WithIntensity(3.0). // Controls spiral tightness
+    WithPadding(40).
+    WithCornerRadius(10)
 ```
 
 ## Image Background
@@ -152,11 +153,11 @@ img, _, _ := image.Decode(file)
 defer file.Close()
 
 bg := background.NewImageBackground(img).
-    SetScaleMode(background.ImageScaleFill).
-    SetBlurRadius(3.0).
-    SetOpacity(0.9).
-    SetPadding(40).
-    SetCornerRadius(10)
+    WithScaleMode(background.ImageScaleFill).
+    WithBlurRadius(3.0).
+    WithOpacity(0.9).
+    WithPadding(40).
+    WithCornerRadius(10)
 ```
 
 ## Shadows
@@ -166,26 +167,24 @@ All background types support shadows that can be applied to the content. Shadows
 ```go
 // Create a shadow configuration
 shadow := background.NewShadow().
-    SetOffset(0, 3).           // 3px downward offset
-    SetBlur(20).              // 20px blur radius
-    SetSpread(8).             // 8px spread radius
-    SetCornerRadius(10).      // Match content corner radius
-    SetColor(color.RGBA{0, 0, 0, 200}) // Black with 78% opacity
+    WithOffset(0, 3).           // 3px downward offset
+    WithBlur(20).              // 20px blur radius
+    WithSpread(8).             // 8px spread radius
+    WithCornerRadius(10).      // Match content corner radius
 
 // Apply shadow to any background type
 bg := background.NewColorBackground().
     SetColor(color.RGBA{40, 42, 54, 255}).
-    SetPadding(40).
-    SetCornerRadius(10).
-    SetShadow(shadow)
+    WithPadding(40).
+    WithCornerRadius(10).
+    WithShadow(shadow)
 ```
 
 ### Shadow Configuration Options
-- `SetOffset(x, y float64)` - Set the X and Y offset of the shadow
-- `SetBlur(radius float64)` - Set the blur radius
-- `SetSpread(radius float64)` - Set the spread radius
-- `SetColor(color.Color)` - Set the shadow color
-- `SetCornerRadius(radius float64)` - Set the shadow corner radius
+- `WithOffset(x, y float64)` - Set the X and Y offset of the shadow
+- `WithBlur(radius float64)` - Set the blur radius
+- `WithSpread(radius float64)` - Set the spread radius
+- `WithCornerRadius(radius float64)` - Set the shadow corner radius
 
 ## Best Practices
 

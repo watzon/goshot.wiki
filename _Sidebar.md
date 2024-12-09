@@ -3,13 +3,14 @@
 ### Getting Started
 - [📥 Installation](Installation)
 - [🚀 CLI Usage](CLI-Usage) _(coming soon)_
+- [🎨 Color Schemes](Color-Schemes)
 
 ### Library Documentation
 - [📚 Library Usage](Library-Usage)
   - [🎨 Backgrounds](Library-Usage-Backgrounds)
   - [🖼️ Window Chrome](Library-Usage-Chrome)
   - [🎯 Canvas](Library-Usage-Canvas)
-  - [✨ Syntax Highlighting](Library-Usage-Syntax)
+  - [📝 Content](Library-Usage-Content)
   - [🔤 Fonts](Library-Usage-Fonts)
 
 <!-- ### Configuration

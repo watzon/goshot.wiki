@@ -23,7 +23,7 @@ Goshot is a powerful Go library and CLI tool for creating beautiful code screens
 - [Installation Guide](Installation) - Instructions for installing both the CLI tool and library
 - [CLI Usage](CLI-Usage) - Learn how to use Goshot from the command line (coming soon)
 - [Library Usage](Library-Usage) - Examples and documentation for using Goshot as a library
-<!-- - [Configurations](Configurations) - Configuration options and customization guide -->
+- [Configuration](Configuration) - Configuration options and customization guide
 - [Contributing](Contributing) - Guidelines for contributing to Goshot
 
 ## Project Status

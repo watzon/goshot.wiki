@@ -5,8 +5,14 @@ Window chrome adds decorative elements to your code screenshots, making them loo
 ## Available Chrome Styles
 
 1. [macOS Style](#macos-style)
-2. [Windows 11 Style](#windows-11-style)
+2. [Windows Style](#windows-style)
+   - Windows 11
+   - Windows 10
+   - Windows 8
+   - Windows XP
 3. [GNOME Style](#gnome-style)
+   - Adwaita
+   - Breeze
 
 ## Basic Usage
 
@@ -55,15 +61,38 @@ chrome := chrome.NewMacChrome(
 - `big-sur` - macOS Big Sur style
 - `catalina` - Classic macOS Catalina look
 
-## Windows 11 Style
+## Windows Style
 
-The Windows 11 style chrome replicates the modern Windows 11 window appearance.
+The Windows style chrome supports multiple Windows versions, each with their own unique appearance:
 
 ```go
-chrome := chrome.NewWindows11Chrome(
+// Windows 11 style
+chrome := chrome.NewWindowsChrome(
+    chrome.WindowsStyleWin11,
     chrome.WithTitle("main.go"),
     chrome.WithThemeByName("default", chrome.ThemeVariantDark),
     chrome.WithCornerRadius(8),
+)
+
+// Windows 10 style
+chrome := chrome.NewWindowsChrome(
+    chrome.WindowsStyleWin10,
+    chrome.WithTitle("main.go"),
+    chrome.WithThemeByName("default", chrome.ThemeVariantDark),
+)
+
+// Windows 8 style
+chrome := chrome.NewWindowsChrome(
+    chrome.WindowsStyleWin8,
+    chrome.WithTitle("main.go"),
+    chrome.WithThemeByName("default", chrome.ThemeVariantLight),
+)
+
+// Windows XP style
+chrome := chrome.NewWindowsChrome(
+    chrome.WindowsStyleWinXP,
+    chrome.WithTitle("main.go"),
+    chrome.WithThemeByName("default", chrome.ThemeVariantLight),
 )
 ```
 
@@ -99,77 +128,40 @@ theme := chrome.Theme{
     Properties: chrome.ThemeProperties{
         // Basic properties
         TitleFont:         "SF Pro",
-        TitleBackground:   color.RGBA{40, 40, 40, 255},
-        TitleText:         color.RGBA{200, 200, 200, 255},
+        TitleText:         color.RGBA{255, 255, 255, 255},
+        TitleFontSize:     14,
+        TitleBackground:   color.RGBA{30, 30, 30, 255},
         ControlsColor:     color.RGBA{255, 255, 255, 255},
-        ContentBackground: color.RGBA{30, 30, 30, 255},
-        TextColor:         color.RGBA{200, 200, 200, 255},
+        ContentBackground: color.RGBA{40, 40, 40, 255},
+        TextColor:         color.RGBA{255, 255, 255, 255},
 
         // Extended properties
-        AccentColor:        color.RGBA{0, 122, 255, 255},
-        BorderColor:        color.RGBA{60, 60, 60, 255},
-        InactiveTitleBg:    color.RGBA{50, 50, 50, 255},
-        InactiveTitleText:  color.RGBA{150, 150, 150, 255},
-        ButtonHoverColor:   color.RGBA{70, 70, 70, 255},
-        ButtonPressedColor: color.RGBA{90, 90, 90, 255},
-        CornerRadius:       6.0,
-        BorderWidth:        1.0,
+        AccentColor:        color.RGBA{0, 120, 215, 255},   // Primary accent color
+        BorderColor:        color.RGBA{60, 60, 60, 255},    // Window border color
+        InactiveTitleBg:    color.RGBA{40, 40, 40, 255},    // Title bar when inactive
+        InactiveTitleText:  color.RGBA{128, 128, 128, 255}, // Title text when inactive
+        ButtonHoverColor:   color.RGBA{70, 70, 70, 255},    // Button hover state
+        ButtonPressedColor: color.RGBA{50, 50, 50, 255},    // Button pressed state
+        CornerRadius:       8.0,                            // Window corner radius
+        BorderWidth:        1.0,                            // Window border width
+
+        // Additional theme-specific properties
+        CustomProperties: map[string]any{
+            // Add any theme-specific properties here
+        },
     },
 }
 
-// Apply the theme
-chrome := chrome.NewMacChrome(
-    chrome.WithTitle("main.go"),
-    chrome.WithTheme(theme),
-)
-```
-
-### Theme Registry
-
-You can register custom themes for reuse:
-
-```go
-// Register a custom theme
-chrome.DefaultRegistry.RegisterTheme(
-    chrome.ThemeTypeMac,
-    "custom",
-    chrome.ThemeVariantDark,
-    theme,
-)
-
-// Use the registered theme
-chrome := chrome.NewMacChrome(
-    chrome.WithThemeByName("custom", chrome.ThemeVariantDark),
-)
-```
-
-## Creating Custom Chrome Styles
-
-You can create your own window chrome styles by implementing the `Chrome` interface:
-
-```go
-type Chrome interface {
-    SetTitle(title string) Chrome
-    SetCornerRadius(radius float64) Chrome
-    SetTitleBar(enabled bool) Chrome
-    SetTheme(theme Theme) Chrome
-    SetThemeByName(name string, variant ThemeVariant) Chrome
-    SetVariant(variant ThemeVariant) Chrome
-    GetCurrentThemeName() string
-    GetCurrentVariant() ThemeVariant
-    CurrentTheme() Theme
-    Render(content image.Image) (image.Image, error)
-    MinimumSize() (width, height int)
-    ContentInsets() (top, right, bottom, left int)
-}
+// Register the custom theme
+chrome.DefaultRegistry.RegisterTheme(theme.Type, theme.Name, theme.Variant, theme)
 ```
 
 ## Best Practices
 
-1. **Theme Selection**
-   - Use system-appropriate themes (e.g., Adwaita on Linux)
-   - Match theme variant with system dark/light mode
-   - Consider accessibility when customizing colors
+1. **Theme Management**
+   - Use the theme registry to manage and reuse themes
+   - Register custom themes at startup
+   - Use theme variants consistently across your application
 
 2. **Performance**
    - Chrome objects can be reused across multiple renderings
@@ -177,7 +169,6 @@ type Chrome interface {
    - Use the theme registry to manage theme variants
 
 3. **Customization**
-   - Start with an existing theme as a base
-   - Test themes with different content backgrounds
-   - Consider inactive window states
-   - Maintain consistent corner radii across UI elements
+   - Start with a built-in theme and customize as needed
+   - Consider platform-specific design guidelines
+   - Test themes in both light and dark variants
